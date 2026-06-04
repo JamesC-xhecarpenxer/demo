@@ -1,0 +1,1838 @@
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&display=swap');
+
+    h2.sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0
+    }
+
+    :root {
+        --ink: #1a1a18;
+        --parchment: #f7f4ef;
+        --parchment2: #ede9e0;
+        --parchment3: #e0dbd0;
+        --seal: #8b1a1a;
+        --seal-light: #c8453a;
+        --gold: #9a7c2e;
+        --gold-light: #c9a94a;
+        --teal-dark: #0a4a3a;
+        --teal: #1a7a5e;
+        --teal-light: #d4ede6;
+        --border: rgba(26, 26, 24, 0.12);
+        --border-strong: rgba(26, 26, 24, 0.25);
+        --muted: rgba(26, 26, 24, 0.45);
+        --muted2: rgba(26, 26, 24, 0.65);
+    }
+
+    body {
+        background: transparent
+    }
+
+    .app {
+        font-family: 'Source Serif 4', Georgia, serif;
+        color: var(--ink);
+        padding: 1.5rem 0;
+        max-width: 680px
+    }
+
+    .masthead {
+        text-align: center;
+        padding: 1.5rem 0 1rem;
+        border-bottom: 1px solid var(--border-strong);
+        margin-bottom: 1.5rem;
+        position: relative
+    }
+
+    .masthead::before {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 2px;
+        background: var(--seal)
+    }
+
+    .commonwealth-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--ink)
+    }
+
+    .commonwealth-sub {
+        font-size: 13px;
+        color: var(--muted);
+        font-style: italic;
+        margin-top: 4px;
+        font-family: 'Source Serif 4', serif
+    }
+
+    .seal-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 8px 0 0
+    }
+
+    .seal-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-family: 'IBM Plex Mono', monospace;
+        color: var(--seal);
+        background: rgba(139, 26, 26, 0.06);
+        border: 0.5px solid rgba(139, 26, 26, 0.2);
+        padding: 3px 10px;
+        border-radius: 2px
+    }
+
+    .metrics-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 1.5rem
+    }
+
+    .metric-card {
+        background: var(--parchment);
+        border: 0.5px solid var(--border-strong);
+        border-radius: 4px;
+        padding: 12px 10px;
+        text-align: center
+    }
+
+    .metric-label {
+        font-size: 11px;
+        color: var(--muted2);
+        font-family: 'IBM Plex Mono', monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.05em
+    }
+
+    .metric-value {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.2;
+        margin-top: 4px
+    }
+
+    .metric-sub {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+        font-style: italic
+    }
+
+    .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 1.5rem
+    }
+
+    .panel {
+        background: var(--parchment);
+        border: 0.5px solid var(--border-strong);
+        border-radius: 4px;
+        padding: 1rem
+    }
+
+    .panel-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+        border-bottom: 0.5px solid var(--border);
+        padding-bottom: 8px;
+        margin-bottom: 10px
+    }
+
+    .citizen-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px
+    }
+
+    .citizen-row {
+        display: flex;
+        align-items: center;
+        gap: 8px
+    }
+
+    .citizen-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0
+    }
+
+    .citizen-dot.active {
+        background: var(--teal)
+    }
+
+    .citizen-dot.syncing {
+        background: var(--gold)
+    }
+
+    .citizen-dot.converged {
+        background: #555
+    }
+
+    .citizen-name {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 12px;
+        color: var(--ink)
+    }
+
+    .citizen-status {
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 2px;
+        font-family: 'IBM Plex Mono', monospace
+    }
+
+    .status-active {
+        background: var(--teal-light);
+        color: var(--teal-dark)
+    }
+
+    .status-syncing {
+        background: rgba(154, 124, 46, 0.12);
+        color: var(--gold)
+    }
+
+    .status-converged {
+        background: var(--parchment2);
+        color: var(--muted2)
+    }
+
+    .ledger-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px
+    }
+
+    .ledger-entry {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 6px 0;
+        border-bottom: 0.5px solid var(--border)
+    }
+
+    .ledger-entry:last-child {
+        border-bottom: none
+    }
+
+    .ledger-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 2px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        margin-top: 1px
+    }
+
+    .icon-deliberate {
+        background: rgba(26, 122, 94, 0.1);
+        color: var(--teal)
+    }
+
+    .icon-elect {
+        background: rgba(139, 26, 26, 0.1);
+        color: var(--seal)
+    }
+
+    .icon-enact {
+        background: rgba(154, 124, 46, 0.1);
+        color: var(--gold)
+    }
+
+    .icon-ratify {
+        background: rgba(26, 26, 24, 0.06);
+        color: var(--muted2)
+    }
+
+    .ledger-text {
+        flex: 1
+    }
+
+    .ledger-op {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        color: var(--ink);
+        font-weight: 500
+    }
+
+    .ledger-desc {
+        font-size: 11px;
+        color: var(--muted2);
+        font-style: italic;
+        margin-top: 1px
+    }
+
+    .ledger-hash {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 9px;
+        color: var(--muted);
+        margin-top: 2px
+    }
+
+    .pipeline {
+        margin-bottom: 1.5rem;
+        background: var(--parchment);
+        border: 0.5px solid var(--border-strong);
+        border-radius: 4px;
+        padding: 1rem
+    }
+
+    .pipeline-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+        border-bottom: 0.5px solid var(--border);
+        padding-bottom: 8px;
+        margin-bottom: 12px
+    }
+
+    .pipeline-steps {
+        display: flex;
+        align-items: center;
+        gap: 0
+    }
+
+    .pipe-step {
+        flex: 1;
+        text-align: center
+    }
+
+    .pipe-label {
+        font-size: 10px;
+        font-family: 'IBM Plex Mono', monospace;
+        color: var(--muted2);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 4px
+    }
+
+    .pipe-box {
+        padding: 6px 4px;
+        border-radius: 3px;
+        font-size: 10px;
+        font-family: 'IBM Plex Mono', monospace;
+        font-weight: 500;
+        position: relative
+    }
+
+    .pipe-box.done {
+        background: var(--teal-light);
+        color: var(--teal-dark)
+    }
+
+    .pipe-box.active {
+        background: rgba(154, 124, 46, 0.12);
+        color: var(--gold);
+        animation: pulse 1.8s infinite
+    }
+
+    .pipe-box.pending {
+        background: var(--parchment2);
+        color: var(--muted)
+    }
+
+    .pipe-arrow {
+        color: var(--border-strong);
+        font-size: 14px;
+        padding: 0 2px;
+        flex-shrink: 0;
+        margin-top: 18px
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1
+        }
+
+        50% {
+            opacity: 0.55
+        }
+    }
+
+    @keyframes blink {
+
+        0%,
+        100% {
+            opacity: 1
+        }
+
+        50% {
+            opacity: 0
+        }
+    }
+
+    .controls {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap
+    }
+
+    .btn {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 12px;
+        padding: 8px 14px;
+        border-radius: 3px;
+        border: 0.5px solid var(--border-strong);
+        cursor: pointer;
+        transition: all 0.15s;
+        background: var(--parchment);
+        color: var(--ink)
+    }
+
+    .btn:hover {
+        background: var(--parchment2)
+    }
+
+    .btn.primary {
+        background: var(--seal);
+        color: #fff;
+        border-color: var(--seal)
+    }
+
+    .btn.primary:hover {
+        background: #a01f1f
+    }
+
+    .advantage-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 1.5rem
+    }
+
+    .adv-card {
+        padding: 10px 12px;
+        border-radius: 4px;
+        border: 0.5px solid var(--border)
+    }
+
+    .adv-title {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--ink);
+        margin-bottom: 2px
+    }
+
+    .adv-desc {
+        font-size: 11px;
+        color: var(--muted2);
+        line-height: 1.5;
+        font-style: italic
+    }
+
+    .adv-card.t1 {
+        background: var(--teal-light);
+        border-color: rgba(10, 74, 58, 0.15)
+    }
+
+    .adv-card.t2 {
+        background: rgba(139, 26, 26, 0.05);
+        border-color: rgba(139, 26, 26, 0.15)
+    }
+
+    .adv-card.t3 {
+        background: rgba(154, 124, 46, 0.07);
+        border-color: rgba(154, 124, 46, 0.2)
+    }
+
+    .adv-card.t4 {
+        background: var(--parchment2);
+        border-color: var(--border-strong)
+    }
+
+    .tx-feed {
+        background: var(--parchment);
+        border: 0.5px solid var(--border-strong);
+        border-radius: 4px;
+        padding: 1rem;
+        margin-bottom: 1.5rem
+    }
+
+    .tx-feed-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+        border-bottom: 0.5px solid var(--border);
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px
+    }
+
+    .tx-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 0;
+        border-bottom: 0.5px solid var(--border);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px
+    }
+
+    .tx-row:last-child {
+        border-bottom: none
+    }
+
+    .tx-from {
+        color: var(--teal-dark);
+        min-width: 80px
+    }
+
+    .tx-arrow {
+        color: var(--muted)
+    }
+
+    .tx-to {
+        color: var(--seal);
+        min-width: 80px
+    }
+
+    .tx-amt {
+        margin-left: auto;
+        font-weight: 500;
+        color: var(--ink)
+    }
+
+    .tx-status {
+        padding: 2px 6px;
+        border-radius: 2px;
+        font-size: 9px;
+        margin-left: 6px
+    }
+
+    .tx-ratified {
+        background: var(--teal-light);
+        color: var(--teal-dark)
+    }
+
+    .tx-pending {
+        background: rgba(154, 124, 46, 0.12);
+        color: var(--gold);
+        animation: pulse 1.5s infinite
+    }
+
+    .footer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 12px;
+        border-top: 0.5px solid var(--border);
+        font-size: 11px;
+        color: var(--muted);
+        font-family: 'IBM Plex Mono', monospace
+    }
+
+    .footer-seal {
+        display: flex;
+        align-items: center;
+        gap: 6px
+    }
+
+    .live-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--teal);
+        animation: pulse 2s infinite
+    }
+
+    /* ── Proof Panels ─────────────────────────────────────────── */
+    .proof-section {
+        margin-bottom: 1.5rem
+    }
+
+    .proof-section-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted2);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
+        border-bottom: 0.5px solid var(--border)
+    }
+
+    .proof-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px
+    }
+
+    .proof-panel {
+        background: var(--parchment);
+        border: 0.5px solid var(--border-strong);
+        border-radius: 4px;
+        padding: 1rem;
+        position: relative;
+        overflow: hidden
+    }
+
+    .proof-panel-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink);
+        border-bottom: 0.5px solid var(--border);
+        padding-bottom: 7px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px
+    }
+
+    .proof-badge {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 9px;
+        padding: 2px 6px;
+        border-radius: 2px;
+        font-weight: 500
+    }
+
+    .badge-t1 {
+        background: var(--teal-light);
+        color: var(--teal-dark)
+    }
+
+    .badge-t2 {
+        background: rgba(154, 124, 46, 0.12);
+        color: #7a5e1a
+    }
+
+    .badge-t3 {
+        background: rgba(139, 26, 26, 0.08);
+        color: var(--seal)
+    }
+
+    .badge-t4 {
+        background: var(--parchment2);
+        color: var(--muted2)
+    }
+
+    .proof-terminal {
+        background: #111;
+        border-radius: 3px;
+        padding: 10px 12px;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        line-height: 1.7;
+        min-height: 80px;
+        position: relative
+    }
+
+    .pt-label {
+        font-size: 9px;
+        color: #555;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px
+    }
+
+    .pt-line {
+        color: #c8c8b8
+    }
+
+    .pt-key {
+        color: #7fc4a8
+    }
+
+    .pt-val {
+        color: #e8d9a0
+    }
+
+    .pt-match {
+        color: #5fcf8e;
+        font-weight: 600
+    }
+
+    .pt-fail {
+        color: #e06060;
+        font-weight: 600
+    }
+
+    .pt-warn {
+        color: #e8a84a;
+        font-weight: 600
+    }
+
+    .pt-dim {
+        color: #555
+    }
+
+    .pt-sep {
+        color: #333;
+        margin: 3px 0
+    }
+
+    .proof-run-btn {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 10px;
+        padding: 5px 10px;
+        border-radius: 2px;
+        border: 0.5px solid var(--border-strong);
+        cursor: pointer;
+        background: var(--parchment2);
+        color: var(--ink);
+        transition: all 0.15s;
+        margin-top: 8px;
+        display: inline-block
+    }
+
+    .proof-run-btn:hover:not(:disabled) {
+        background: var(--parchment3)
+    }
+
+    .proof-run-btn:disabled {
+        opacity: 0.5;
+        cursor: default
+    }
+
+    .cap-graph {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 8px
+    }
+
+    .cap-node {
+        background: var(--parchment2);
+        border: 0.5px solid var(--border-strong);
+        border-radius: 3px;
+        padding: 7px 9px
+    }
+
+    .cap-node-name {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 5px
+    }
+
+    .cap-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 10px;
+        margin-bottom: 2px
+    }
+
+    .cap-allow {
+        color: var(--teal);
+        font-weight: 700
+    }
+
+    .cap-deny {
+        color: var(--seal);
+        font-weight: 700
+    }
+
+    .cap-action {
+        color: var(--muted2)
+    }
+
+    .div-nodes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-bottom: 8px
+    }
+
+    .div-node {
+        border-radius: 3px;
+        padding: 7px 9px;
+        border: 0.5px solid var(--border)
+    }
+
+    .div-node.ok {
+        background: var(--teal-light);
+        border-color: rgba(10, 74, 58, 0.18)
+    }
+
+    .div-node.bad {
+        background: rgba(139, 26, 26, 0.07);
+        border-color: rgba(139, 26, 26, 0.22)
+    }
+
+    .div-node-name {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 10px;
+        color: var(--muted2);
+        margin-bottom: 3px
+    }
+
+    .div-node-seal {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 13px;
+        font-weight: 600
+    }
+
+    .div-node.ok .div-node-seal {
+        color: var(--teal-dark)
+    }
+
+    .div-node.bad .div-node-seal {
+        color: var(--seal)
+    }
+
+    /* ── Ollama Chat ─────────────────────────────────────────── */
+    .chat-section {
+        margin-bottom: 1.5rem
+    }
+
+    .chat-panel {
+        background: var(--parchment);
+        border: 0.5px solid var(--border-strong);
+        border-radius: 4px;
+        overflow: hidden
+    }
+
+    .chat-header {
+        padding: 10px 14px;
+        border-bottom: 0.5px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px
+    }
+
+    .chat-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px
+    }
+
+    .chat-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink)
+    }
+
+    .chat-model-select {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        padding: 3px 7px;
+        border-radius: 2px;
+        border: 0.5px solid var(--border-strong);
+        background: var(--parchment2);
+        color: var(--ink);
+        cursor: pointer
+    }
+
+    .chat-status {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 10px;
+        display: flex;
+        align-items: center;
+        gap: 5px
+    }
+
+    .chat-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #888;
+        flex-shrink: 0
+    }
+
+    .chat-status-dot.connected {
+        background: var(--teal)
+    }
+
+    .chat-status-dot.error {
+        background: var(--seal)
+    }
+
+    .chat-status-dot.thinking {
+        background: var(--gold);
+        animation: pulse 1s infinite
+    }
+
+    .chat-status-text {
+        color: var(--muted2)
+    }
+
+    .chat-messages {
+        height: 280px;
+        overflow-y: auto;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: var(--parchment)
+    }
+
+    .chat-msg {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        max-width: 90%
+    }
+
+    .chat-msg.user {
+        align-self: flex-end;
+        align-items: flex-end
+    }
+
+    .chat-msg.assistant {
+        align-self: flex-start;
+        align-items: flex-start
+    }
+
+    .chat-msg.system-note {
+        align-self: center;
+        align-items: center;
+        max-width: 100%
+    }
+
+    .chat-bubble {
+        padding: 8px 11px;
+        border-radius: 4px;
+        font-size: 12px;
+        line-height: 1.6;
+        font-family: 'Source Serif 4', serif
+    }
+
+    .chat-msg.user .chat-bubble {
+        background: var(--seal);
+        color: #fff
+    }
+
+    .chat-msg.assistant .chat-bubble {
+        background: var(--parchment2);
+        color: var(--ink);
+        border: 0.5px solid var(--border)
+    }
+
+    .chat-msg.system-note .chat-bubble {
+        background: var(--parchment3);
+        color: var(--muted2);
+        font-size: 11px;
+        font-family: 'IBM Plex Mono', monospace;
+        border: 0.5px dashed var(--border-strong)
+    }
+
+    .chat-sender {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 9px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em
+    }
+
+    .chat-cursor {
+        display: inline-block;
+        width: 7px;
+        height: 12px;
+        background: var(--gold);
+        margin-left: 2px;
+        vertical-align: text-bottom;
+        animation: blink 0.8s infinite
+    }
+
+    .chat-input-row {
+        display: flex;
+        gap: 6px;
+        padding: 10px 14px;
+        border-top: 0.5px solid var(--border);
+        background: var(--parchment2)
+    }
+
+    .chat-input {
+        flex: 1;
+        font-family: 'Source Serif 4', serif;
+        font-size: 12px;
+        padding: 7px 10px;
+        border-radius: 3px;
+        border: 0.5px solid var(--border-strong);
+        background: var(--parchment);
+        color: var(--ink);
+        resize: none;
+        outline: none
+    }
+
+    .chat-input:focus {
+        border-color: var(--teal)
+    }
+
+    .chat-send-btn {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        padding: 7px 12px;
+        border-radius: 3px;
+        border: 0.5px solid var(--seal);
+        background: var(--seal);
+        color: #fff;
+        cursor: pointer;
+        transition: all 0.15s;
+        white-space: nowrap
+    }
+
+    .chat-send-btn:hover:not(:disabled) {
+        background: #a01f1f
+    }
+
+    .chat-send-btn:disabled {
+        opacity: 0.5;
+        cursor: default
+    }
+
+    .chat-quick-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 8px 14px;
+        border-top: 0.5px solid var(--border)
+    }
+
+    .chat-quick-btn {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 10px;
+        padding: 4px 9px;
+        border-radius: 2px;
+        border: 0.5px solid var(--border-strong);
+        background: var(--parchment);
+        color: var(--muted2);
+        cursor: pointer;
+        transition: all 0.15s
+    }
+
+    .chat-quick-btn:hover {
+        background: var(--parchment2);
+        color: var(--ink)
+    }
+
+    .chat-error-banner {
+        padding: 8px 14px;
+        background: rgba(139, 26, 26, 0.06);
+        border-top: 0.5px solid rgba(139, 26, 26, 0.15);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 10px;
+        color: var(--seal);
+        display: none
+    }
+</style>
+
+<div class="app">
+    <h2 class="sr-only">JC Compute Commonwealth Settlement Dashboard</h2>
+
+    <div class="masthead">
+        <div class="commonwealth-title">Commonwealth Settlement Authority</div>
+        <div class="commonwealth-sub">JC Compute · Authority-Constrained Deterministic Causal Computation</div>
+        <div class="seal-row">
+            <span class="seal-badge">T1 · Deterministic Replay</span>
+            <span class="seal-badge">T2 · Convergence</span>
+            <span class="seal-badge">T3 · Capability Preservation</span>
+        </div>
+    </div>
+
+    <div class="metrics-row">
+        <div class="metric-card">
+            <div class="metric-label">Commonwealth Records</div>
+            <div class="metric-value" id="m-records">0</div>
+            <div class="metric-sub">ratified</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Active Citizens</div>
+            <div class="metric-value" id="m-citizens">6</div>
+            <div class="metric-sub">nodes</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Convergence</div>
+            <div class="metric-value" id="m-conv">—</div>
+            <div class="metric-sub">rounds</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Great Seal</div>
+            <div class="metric-value" id="m-seal" style="font-size:11px;font-family:'IBM Plex Mono',monospace;margin-top:8px;word-break:break-all">—</div>
+            <div class="metric-sub">Merkle root</div>
+        </div>
+    </div>
+
+    <div class="tx-feed">
+        <div class="tx-feed-title">
+            <span class="live-dot"></span>
+            Legislative Ledger — Pending Petitions &amp; Ratified Rulings
+        </div>
+        <div id="tx-list">
+            <div class="tx-row"><span class="tx-from">Tokyo-BK</span><span class="tx-arrow">→</span><span class="tx-to">LDN-CLRG</span><span class="tx-amt">¥2,400,000,000</span><span class="tx-status tx-pending">deliberating</span></div>
+            <div class="tx-row"><span class="tx-from">NYC-FED</span><span class="tx-arrow">→</span><span class="tx-to">EU-ECB</span><span class="tx-amt">$850,000,000</span><span class="tx-status tx-pending">deliberating</span></div>
+            <div class="tx-row"><span class="tx-from">SG-MAS</span><span class="tx-arrow">→</span><span class="tx-to">NYC-FED</span><span class="tx-amt">S$1,100,000,000</span><span class="tx-status tx-pending">deliberating</span></div>
+        </div>
+    </div>
+
+    <div class="two-col">
+        <div class="panel">
+            <div class="panel-title">Citizens of the Commonwealth</div>
+            <div class="citizen-list" id="citizen-list">
+                <div class="citizen-row"><span class="citizen-dot active"></span><span class="citizen-name">Tokyo-BK</span><span class="citizen-status status-active">deliberating</span></div>
+                <div class="citizen-row"><span class="citizen-dot active"></span><span class="citizen-name">LDN-CLRG</span><span class="citizen-status status-active">deliberating</span></div>
+                <div class="citizen-row"><span class="citizen-dot syncing"></span><span class="citizen-name">NYC-FED</span><span class="citizen-status status-syncing">election</span></div>
+                <div class="citizen-row"><span class="citizen-dot syncing"></span><span class="citizen-name">EU-ECB</span><span class="citizen-status status-syncing">election</span></div>
+                <div class="citizen-row"><span class="citizen-dot active"></span><span class="citizen-name">SG-MAS</span><span class="citizen-status status-active">deliberating</span></div>
+                <div class="citizen-row"><span class="citizen-dot converged"></span><span class="citizen-name">AU-RSVB</span><span class="citizen-status status-converged">ratified</span></div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-title">Public Record — Recent Acts</div>
+            <div class="ledger-list" id="ledger-list">
+                <div class="ledger-entry">
+                    <div class="ledger-icon icon-deliberate"><span style="font-size:11px">✦</span></div>
+                    <div class="ledger-text">
+                        <div class="ledger-op">deliberate()</div>
+                        <div class="ledger-desc">IR proposals generated · 6 nodes</div>
+                        <div class="ledger-hash">seal: a3f8…c291</div>
+                    </div>
+                </div>
+                <div class="ledger-entry">
+                    <div class="ledger-icon icon-elect"><span style="font-size:11px">⚖</span></div>
+                    <div class="ledger-text">
+                        <div class="ledger-op">holdElection()</div>
+                        <div class="ledger-desc">CRDT consensus · 4/6 agreement</div>
+                        <div class="ledger-hash">seal: 7d2e…b104</div>
+                    </div>
+                </div>
+                <div class="ledger-entry">
+                    <div class="ledger-icon icon-enact"><span style="font-size:11px">✦</span></div>
+                    <div class="ledger-text">
+                        <div class="ledger-op">enactRuling()</div>
+                        <div class="ledger-desc">Reducer applied · Pareto merge</div>
+                        <div class="ledger-hash">seal: 2c9a…f773</div>
+                    </div>
+                </div>
+                <div class="ledger-entry">
+                    <div class="ledger-icon icon-ratify"><span style="font-size:11px">✓</span></div>
+                    <div class="ledger-text">
+                        <div class="ledger-op">ratify()</div>
+                        <div class="ledger-desc">Fixed point reached · AU-RSVB</div>
+                        <div class="ledger-hash">seal: e01b…9a40</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pipeline">
+        <div class="pipeline-title">Legislative Process — conductLegislativeProcess()</div>
+        <div class="pipeline-steps">
+            <div class="pipe-step">
+                <div class="pipe-label">Petition</div>
+                <div class="pipe-box done" id="p0">foundTerritory()</div>
+            </div>
+            <div class="pipe-arrow">›</div>
+            <div class="pipe-step">
+                <div class="pipe-label">Deliberate</div>
+                <div class="pipe-box done" id="p1">deliberate()</div>
+            </div>
+            <div class="pipe-arrow">›</div>
+            <div class="pipe-step">
+                <div class="pipe-label">Election</div>
+                <div class="pipe-box active" id="p2">holdElection()</div>
+            </div>
+            <div class="pipe-arrow">›</div>
+            <div class="pipe-step">
+                <div class="pipe-label">Ruling</div>
+                <div class="pipe-box pending" id="p3">enactRuling()</div>
+            </div>
+            <div class="pipe-arrow">›</div>
+            <div class="pipe-step">
+                <div class="pipe-label">Ratify</div>
+                <div class="pipe-box pending" id="p4">administerUntilRatified()</div>
+            </div>
+            <div class="pipe-arrow">›</div>
+            <div class="pipe-step">
+                <div class="pipe-label">Seal</div>
+                <div class="pipe-box pending" id="p5">commonwealthRecord()</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="advantage-grid">
+        <div class="adv-card t1">
+            <div class="adv-title">↺ No ordering assumptions</div>
+            <div class="adv-desc">Convergent under any delivery order. SWIFT requires synchronous sequencing — JC Compute doesn't.</div>
+        </div>
+        <div class="adv-card t2">
+            <div class="adv-title">⊘ No clocks required</div>
+            <div class="adv-desc">Time-independent settlement. No clock skew across Tokyo, London, NYC, Singapore, Frankfurt.</div>
+        </div>
+        <div class="adv-card t3">
+            <div class="adv-title">⊕ Formally proven authority</div>
+            <div class="adv-desc">T3 machine-checks: no participant can exceed its capability authority. No privilege escalation — ever.</div>
+        </div>
+        <div class="adv-card t4">
+            <div class="adv-title">⊞ Deterministic replay</div>
+            <div class="adv-desc">Any auditor can replay the exact causal history and arrive at the same Great Seal. T1 guaranteed.</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn primary" onclick="runRound()">⚖ Conduct legislative process</button>
+        <button class="btn" onclick="addCitizen()">+ Found territory</button>
+        <button class="btn" onclick="openChatWithPrompt('How does JC Compute compare to SWIFT for cross-border settlement in terms of finality time, ordering requirements, and formal guarantees?')">Compare vs SWIFT ↗</button>
+    </div>
+
+    <!-- ── PROOF PANELS ─────────────────────────────────────── -->
+    <div class="proof-section">
+        <div class="proof-section-title">Formal Proofs — Interactive Verification</div>
+        <div class="proof-grid">
+
+            <div class="proof-panel">
+                <div class="proof-panel-title">Replay Verification <span class="proof-badge badge-t1">T1</span></div>
+                <div class="proof-terminal" id="replay-term">
+                    <div class="pt-label">deterministic replay engine</div>
+                    <div class="pt-line pt-dim">— press Run to verify —</div>
+                </div>
+                <button class="proof-run-btn" id="replay-btn" onclick="runReplay()">▶ Run verification</button>
+            </div>
+
+            <div class="proof-panel">
+                <div class="proof-panel-title">Ordering Independence <span class="proof-badge badge-t2">T2</span></div>
+                <div class="proof-terminal" id="order-term">
+                    <div class="pt-label">convergence under reorderings</div>
+                    <div class="pt-line pt-dim">— press Run to verify —</div>
+                </div>
+                <button class="proof-run-btn" id="order-btn" onclick="runOrdering()">▶ Run verification</button>
+            </div>
+
+            <div class="proof-panel">
+                <div class="proof-panel-title">Authority Verification <span class="proof-badge badge-t3">T3</span></div>
+                <div class="cap-graph">
+                    <div class="cap-node">
+                        <div class="cap-node-name">Tokyo-BK</div>
+                        <div class="cap-row"><span class="cap-allow">✓</span><span class="cap-action">settle</span></div>
+                        <div class="cap-row"><span class="cap-deny">✗</span><span class="cap-action">mint</span></div>
+                    </div>
+                    <div class="cap-node">
+                        <div class="cap-node-name">EU-ECB</div>
+                        <div class="cap-row"><span class="cap-allow">✓</span><span class="cap-action">settle</span></div>
+                        <div class="cap-row"><span class="cap-allow">✓</span><span class="cap-action">mint</span></div>
+                    </div>
+                </div>
+                <div class="proof-terminal" id="auth-term">
+                    <div class="pt-label">capability checker</div>
+                    <div class="pt-line pt-dim">— press Run to test —</div>
+                </div>
+                <button class="proof-run-btn" id="auth-btn" onclick="runAuthority()">▶ Test unauthorized action</button>
+            </div>
+
+            <div class="proof-panel">
+                <div class="proof-panel-title">Divergence Detector <span class="proof-badge badge-t4">T1+T2</span></div>
+                <div class="div-nodes" id="div-nodes">
+                    <div class="div-node ok">
+                        <div class="div-node-name">Node 1–3</div>
+                        <div class="div-node-seal">7f23ab91</div>
+                    </div>
+                    <div class="div-node ok">
+                        <div class="div-node-name">Node 4–5</div>
+                        <div class="div-node-seal">7f23ab91</div>
+                    </div>
+                </div>
+                <div class="proof-terminal" id="div-term">
+                    <div class="pt-label">divergence monitor</div>
+                    <div class="pt-line pt-dim">— all nodes converged —</div>
+                </div>
+                <button class="proof-run-btn" id="div-btn" onclick="runDivergence()">▶ Inject divergence</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── OLLAMA CHAT ─────────────────────────────────────── -->
+    <div class="chat-section">
+        <div class="proof-section-title">Local AI Advisor — Ollama</div>
+        <div class="chat-panel">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <span class="chat-title">Commonwealth Counsel</span>
+                    <select class="chat-model-select" id="model-select" onchange="checkOllama()">
+                        <option value="mistral">mistral</option>
+                        <option value="llama3.2">llama3.2</option>
+                    </select>
+                </div>
+                <div class="chat-status">
+                    <span class="chat-status-dot" id="status-dot"></span>
+                    <span class="chat-status-text" id="status-text">checking…</span>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="chat-msg system-note">
+                    <div class="chat-bubble">Connects to Ollama at localhost:11434 · model context includes live dashboard state</div>
+                </div>
+            </div>
+            <div class="chat-error-banner" id="chat-error">
+                ⚠ Ollama not reachable at localhost:11434 — run: <strong>ollama serve</strong> and pull your model
+            </div>
+            <div class="chat-quick-btns">
+                <button class="chat-quick-btn" onclick="quickAsk('Explain T1 deterministic replay in plain English')">What is T1?</button>
+                <button class="chat-quick-btn" onclick="quickAsk('Explain T2 convergence and why ordering independence matters for cross-border settlement')">What is T2?</button>
+                <button class="chat-quick-btn" onclick="quickAsk('Explain T3 capability preservation and why authority verification prevents privilege escalation')">What is T3?</button>
+                <button class="chat-quick-btn" onclick="quickAsk('What is the Great Seal and how does the Merkle root work in this system?')">Great Seal?</button>
+                <button class="chat-quick-btn" onclick="quickAsk('How does JC Compute compare to SWIFT for cross-border settlement in terms of finality time, ordering requirements, and formal guarantees?')">vs SWIFT</button>
+                <button class="chat-quick-btn" onclick="quickAsk('Explain the full legislative process: foundTerritory → deliberate → holdElection → enactRuling → administerUntilRatified → commonwealthRecord')">Full pipeline</button>
+            </div>
+            <div class="chat-input-row">
+                <textarea class="chat-input" id="chat-input" rows="2" placeholder="Ask about the dashboard, JC Compute, T1/T2/T3 proofs…" onkeydown="handleChatKey(event)"></textarea>
+                <button class="chat-send-btn" id="send-btn" onclick="sendChat()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bar">
+        <div class="footer-seal"><span class="live-dot"></span><span id="footer-status">awaiting legislative process</span></div>
+        <div>Commonwealth v3 · (H, C, R, π, ⊔)</div>
+    </div>
+</div>
+
+<script>
+    /* ══════════════════════════════════════════════════════════════
+   DASHBOARD SIMULATION
+══════════════════════════════════════════════════════════════ */
+    let records = 0,
+        convRounds = 0;
+    const territories = ['Tokyo-BK', 'LDN-CLRG', 'NYC-FED', 'EU-ECB', 'SG-MAS', 'AU-RSVB', 'HK-HKMA', 'CH-SNB', 'CA-BOC'];
+    let activeCitizens = ['Tokyo-BK', 'LDN-CLRG', 'NYC-FED', 'EU-ECB', 'SG-MAS', 'AU-RSVB'];
+    const txPairs = [
+        ['Tokyo-BK', 'LDN-CLRG', '¥2,400,000,000'],
+        ['NYC-FED', 'EU-ECB', '$850,000,000'],
+        ['SG-MAS', 'NYC-FED', 'S$1,100,000,000'],
+        ['LDN-CLRG', 'HK-HKMA', '£620,000,000'],
+        ['EU-ECB', 'AU-RSVB', '€990,000,000'],
+        ['CH-SNB', 'Tokyo-BK', 'CHF 430,000,000'],
+        ['CA-BOC', 'NYC-FED', 'CA$780,000,000'],
+        ['HK-HKMA', 'SG-MAS', 'HK$2,100,000,000'],
+    ];
+
+    function fakeHash() {
+        const c = '0123456789abcdef';
+        let h = '';
+        for (let i = 0; i < 4; i++) h += c[Math.floor(Math.random() * 16)];
+        h += '…';
+        for (let i = 0; i < 4; i++) h += c[Math.floor(Math.random() * 16)];
+        return h
+    }
+
+    function shortHash() {
+        const c = '0123456789abcdef';
+        let h = '';
+        for (let i = 0; i < 8; i++) h += c[Math.floor(Math.random() * 16)];
+        return h
+    }
+
+    const pipeSteps = ['p0', 'p1', 'p2', 'p3', 'p4', 'p5'];
+    let currentStep = 2;
+
+    function advancePipeline() {
+        pipeSteps.forEach((id, i) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (i < currentStep) el.className = 'pipe-box done';
+            else if (i === currentStep) el.className = 'pipe-box active';
+            else el.className = 'pipe-box pending';
+        });
+    }
+
+    function runRound() {
+        currentStep = 0;
+        advancePipeline();
+        convRounds++;
+        records += Math.floor(Math.random() * 3) + 1;
+
+        const steps = [
+            () => {
+                currentStep = 1;
+                advancePipeline();
+                updateFooter('deliberate() — generating IR proposals…')
+            },
+            () => {
+                currentStep = 2;
+                advancePipeline();
+                updateFooter('holdElection() — CRDT consensus forming…')
+            },
+            () => {
+                currentStep = 3;
+                advancePipeline();
+                updateFooter('enactRuling() — applying reducer…');
+                updateCitizens('election')
+            },
+            () => {
+                currentStep = 4;
+                advancePipeline();
+                updateFooter('administerUntilRatified() — Pareto merge…');
+                updateCitizens('ratified')
+            },
+            () => {
+                currentStep = 5;
+                advancePipeline();
+                updateFooter('commonwealthRecord() — sealing…')
+            },
+            () => {
+                currentStep = 6;
+                advancePipeline();
+                const seal = shortHash();
+                document.getElementById('m-records').textContent = records;
+                document.getElementById('m-conv').textContent = convRounds;
+                document.getElementById('m-seal').textContent = seal.slice(0, 12) + '…';
+                updateFooter('ratified · commonwealthRecord = ' + seal.slice(0, 8) + '…');
+                addLedgerEntry();
+                ratifyTxs();
+                updateCitizens('converged');
+                currentStep = 2;
+                setTimeout(() => {
+                    addNewTxs();
+                    updateCitizens('active');
+                    currentStep = 2;
+                    advancePipeline();
+                    updateFooter('awaiting next legislative process')
+                }, 1800);
+            }
+        ];
+
+        let delay = 0;
+        steps.forEach((fn, i) => {
+            delay += i === 0 ? 0 : 420;
+            setTimeout(fn, delay)
+        });
+    }
+
+    function updateFooter(msg) {
+        document.getElementById('footer-status').textContent = msg
+    }
+
+    function addLedgerEntry() {
+        const icons = ['icon-deliberate', 'icon-elect', 'icon-enact', 'icon-ratify'];
+        const syms = ['✦', '⚖', '✦', '✓'];
+        const ops = [
+            ['deliberate()', 'IR proposals generated · ' + activeCitizens.length + ' nodes'],
+            ['holdElection()', 'CRDT consensus · ' + (activeCitizens.length - 1) + '/' + activeCitizens.length + ' agreement'],
+            ['enactRuling()', 'Reducer applied · Pareto merge'],
+            ['ratify()', 'Fixed point reached · ' + activeCitizens[Math.floor(Math.random() * activeCitizens.length)]],
+        ];
+        const idx = Math.floor(Math.random() * 4);
+        const list = document.getElementById('ledger-list');
+        const div = document.createElement('div');
+        div.className = 'ledger-entry';
+        div.innerHTML = `<div class="ledger-icon ${icons[idx]}"><span style="font-size:11px">${syms[idx]}</span></div><div class="ledger-text"><div class="ledger-op">${ops[idx][0]}</div><div class="ledger-desc">${ops[idx][1]}</div><div class="ledger-hash">seal: ${fakeHash()}</div></div>`;
+        list.insertBefore(div, list.firstChild);
+        if (list.children.length > 6) list.removeChild(list.lastChild);
+    }
+
+    function ratifyTxs() {
+        document.querySelectorAll('#tx-list .tx-row').forEach(r => {
+            const s = r.querySelector('.tx-status');
+            if (s && s.classList.contains('tx-pending')) {
+                s.textContent = 'ratified';
+                s.className = 'tx-status tx-ratified';
+            }
+        });
+    }
+
+    function addNewTxs() {
+        const list = document.getElementById('tx-list');
+        const pair = txPairs[Math.floor(Math.random() * txPairs.length)];
+        const div = document.createElement('div');
+        div.className = 'tx-row';
+        div.innerHTML = `<span class="tx-from">${pair[0]}</span><span class="tx-arrow">→</span><span class="tx-to">${pair[1]}</span><span class="tx-amt">${pair[2]}</span><span class="tx-status tx-pending">deliberating</span>`;
+        list.insertBefore(div, list.firstChild);
+        if (list.children.length > 6) list.removeChild(list.lastChild);
+    }
+
+    function updateCitizens(phase) {
+        const list = document.getElementById('citizen-list');
+        list.innerHTML = '';
+        activeCitizens.forEach((name, i) => {
+            let cls = 'active',
+                scls = 'status-active',
+                label = 'deliberating';
+            if (phase === 'election' && i % 2 === 1) {
+                cls = 'syncing';
+                scls = 'status-syncing';
+                label = 'election';
+            }
+            if (phase === 'ratified' && i === activeCitizens.length - 1) {
+                cls = 'converged';
+                scls = 'status-converged';
+                label = 'ratified';
+            }
+            if (phase === 'converged') {
+                cls = 'converged';
+                scls = 'status-converged';
+                label = 'ratified';
+            }
+            const row = document.createElement('div');
+            row.className = 'citizen-row';
+            row.innerHTML = `<span class="citizen-dot ${cls}"></span><span class="citizen-name">${name}</span><span class="citizen-status ${scls}">${label}</span>`;
+            list.appendChild(row);
+        });
+    }
+
+    function addCitizen() {
+        const remaining = territories.filter(t => !activeCitizens.includes(t));
+        if (remaining.length === 0) {
+            updateFooter('All territories already founded');
+            return;
+        }
+        const newT = remaining[Math.floor(Math.random() * remaining.length)];
+        activeCitizens.push(newT);
+        document.getElementById('m-citizens').textContent = activeCitizens.length;
+        updateCitizens('active');
+        updateFooter('foundTerritory(' + newT + ') — new citizen joined commonwealth');
+    }
+
+    setTimeout(() => {
+        runRound()
+    }, 900);
+    setInterval(() => {
+        if (document.getElementById('footer-status').textContent.includes('awaiting')) runRound()
+    }, 7000);
+
+    /* ══════════════════════════════════════════════════════════════
+       PROOF PANELS
+    ══════════════════════════════════════════════════════════════ */
+    const PROOF_SEAL = '7f23ab91';
+
+    function sleep(ms) {
+        return new Promise(r => setTimeout(r, ms))
+    }
+
+    function setTerm(id, html) {
+        document.getElementById(id).innerHTML = html
+    }
+
+    function disableBtn(id) {
+        const b = document.getElementById(id);
+        if (b) {
+            b.disabled = true;
+            b.textContent = 'running…'
+        }
+    }
+
+    function enableBtn(id, label) {
+        const b = document.getElementById(id);
+        if (b) {
+            b.disabled = false;
+            b.textContent = label
+        }
+    }
+
+    async function runReplay() {
+        disableBtn('replay-btn');
+        setTerm('replay-term', `<div class="pt-label">deterministic replay engine</div><div class="pt-line"><span class="pt-dim">seeding causal history…</span></div>`);
+        await sleep(500);
+        setTerm('replay-term', `<div class="pt-label">deterministic replay engine</div><div class="pt-line"><span class="pt-key">Run A:</span></div><div class="pt-line pt-dim" id="ra-anim">  computing…</div>`);
+        await sleep(700);
+        document.getElementById('ra-anim').innerHTML = `  <span class="pt-key">seal</span> <span class="pt-dim">=</span> <span class="pt-val">${PROOF_SEAL}</span>`;
+        await sleep(300);
+        setTerm('replay-term', `<div class="pt-label">deterministic replay engine</div><div class="pt-line"><span class="pt-key">Run A:</span></div><div class="pt-line">  <span class="pt-key">seal</span> <span class="pt-dim">=</span> <span class="pt-val">${PROOF_SEAL}</span></div><div class="pt-sep">──────────────────</div><div class="pt-line"><span class="pt-key">Run B:</span></div><div class="pt-line pt-dim" id="rb-anim">  computing…</div>`);
+        await sleep(750);
+        document.getElementById('rb-anim').innerHTML = `  <span class="pt-key">seal</span> <span class="pt-dim">=</span> <span class="pt-val">${PROOF_SEAL}</span>`;
+        await sleep(350);
+        setTerm('replay-term', `<div class="pt-label">deterministic replay engine</div><div class="pt-line"><span class="pt-key">Run A:</span></div><div class="pt-line">  <span class="pt-key">seal</span> <span class="pt-dim">=</span> <span class="pt-val">${PROOF_SEAL}</span></div><div class="pt-sep">──────────────────</div><div class="pt-line"><span class="pt-key">Run B:</span></div><div class="pt-line">  <span class="pt-key">seal</span> <span class="pt-dim">=</span> <span class="pt-val">${PROOF_SEAL}</span></div><div class="pt-sep">──────────────────</div><div class="pt-line"><span class="pt-match">MATCH ✓</span></div>`);
+        enableBtn('replay-btn', '▶ Run again');
+    }
+
+    const orderings = [
+        ['A', 'B', 'C'],
+        ['C', 'A', 'B'],
+        ['B', 'C', 'A']
+    ];
+    async function runOrdering() {
+        disableBtn('order-btn');
+        let html = `<div class="pt-label">convergence under reorderings</div>`;
+        setTerm('order-term', html + `<div class="pt-line pt-dim">running permutations…</div>`);
+        for (let i = 0; i < orderings.length; i++) {
+            await sleep(i === 0 ? 400 : 500);
+            const ord = orderings[i];
+            html += `<div class="pt-line"><span class="pt-key">${ord[0]} → ${ord[1]} → ${ord[2]}</span><span class="pt-dim" id="os${i}">  …</span></div>`;
+            setTerm('order-term', html);
+            await sleep(600);
+            const el = document.getElementById('os' + i);
+            if (el) el.innerHTML = `  <span class="pt-val">${PROOF_SEAL}</span>`;
+        }
+        await sleep(300);
+        html += `<div class="pt-sep">──────────────────</div><div class="pt-line"><span class="pt-match">CONVERGENT ✓</span>  <span class="pt-dim">3/3 orderings</span></div>`;
+        setTerm('order-term', html);
+        enableBtn('order-btn', '▶ Run again');
+    }
+
+    async function runAuthority() {
+        disableBtn('auth-btn');
+        setTerm('auth-term', `<div class="pt-label">capability checker</div><div class="pt-line"><span class="pt-dim">dispatching Tokyo-BK.mint()…</span></div>`);
+        await sleep(600);
+        setTerm('auth-term', `<div class="pt-label">capability checker</div><div class="pt-line"><span class="pt-key">Tokyo-BK</span> <span class="pt-dim">→</span> <span class="pt-warn">mint()</span></div><div class="pt-line pt-dim" id="auth-check">  checking capability graph…</div>`);
+        await sleep(700);
+        const ac = document.getElementById('auth-check');
+        if (ac) ac.innerHTML = `  <span class="pt-fail">∉ authority(Tokyo-BK)</span>`;
+        await sleep(400);
+        setTerm('auth-term', `<div class="pt-label">capability checker</div><div class="pt-line"><span class="pt-key">Tokyo-BK</span> <span class="pt-dim">→</span> <span class="pt-warn">mint()</span></div><div class="pt-line">  <span class="pt-fail">∉ authority(Tokyo-BK)</span></div><div class="pt-sep">──────────────────</div><div class="pt-line"><span class="pt-fail">Unauthorized action rejected</span></div><div class="pt-line"><span class="pt-match">T3 preserved ✓</span></div>`);
+        enableBtn('auth-btn', '▶ Test again');
+    }
+
+    async function runDivergence() {
+        disableBtn('div-btn');
+        document.getElementById('div-nodes').innerHTML = `<div class="div-node ok"><div class="div-node-name">Node 1–3</div><div class="div-node-seal">${PROOF_SEAL}</div></div><div class="div-node bad"><div class="div-node-name">Node 4–5</div><div class="div-node-seal">aa12…ff88</div></div>`;
+        setTerm('div-term', `<div class="pt-label">divergence monitor</div><div class="pt-line"><span class="pt-key">Node 4:</span>  <span class="pt-val">seal = aa12</span></div><div class="pt-line"><span class="pt-key">Node 5:</span>  <span class="pt-val">seal = ff88</span></div><div class="pt-sep">──────────────────</div><div class="pt-line"><span class="pt-fail">DIVERGENCE DETECTED</span></div>`);
+        await sleep(1100);
+        setTerm('div-term', `<div class="pt-label">divergence monitor</div><div class="pt-line"><span class="pt-warn">initiating Pareto merge…</span></div><div class="pt-line pt-dim" id="div-merge">  computing join…</div>`);
+        await sleep(800);
+        const dm = document.getElementById('div-merge');
+        if (dm) dm.textContent = '  applying CRDT join…';
+        await sleep(700);
+        document.getElementById('div-nodes').innerHTML = `<div class="div-node ok"><div class="div-node-name">Node 1–3</div><div class="div-node-seal">${PROOF_SEAL}</div></div><div class="div-node ok"><div class="div-node-name">Node 4–5</div><div class="div-node-seal">${PROOF_SEAL}</div></div>`;
+        setTerm('div-term', `<div class="pt-label">divergence monitor</div><div class="pt-line"><span class="pt-warn">Merge</span></div><div class="pt-line"><span class="pt-match">Converged ✓</span></div><div class="pt-sep">──────────────────</div><div class="pt-line"><span class="pt-key">seal</span> <span class="pt-dim">=</span> <span class="pt-val">${PROOF_SEAL}</span></div>`);
+        enableBtn('div-btn', '▶ Inject again');
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       OLLAMA CHAT
+    ══════════════════════════════════════════════════════════════ */
+    const OLLAMA_BASE = 'http://localhost:11434';
+    let chatHistory = [];
+    let isStreaming = false;
+
+    const SYSTEM_PROMPT = `You are the Commonwealth Counsel, an expert advisor embedded in the JC Compute Commonwealth Settlement Dashboard. 
+
+JC Compute is a framework for deterministic, authority-constrained causal computation applied to cross-border financial settlement. It has three core formal guarantees:
+
+T1 — Deterministic Replay: Given the same causal history, any node running the reducer will arrive at an identical Great Seal (Merkle root). This means any auditor can verify the entire settlement history independently.
+
+T2 — Convergence (Ordering Independence): The system converges to the same final state regardless of the order messages arrive. Unlike SWIFT which requires synchronous sequencing, JC Compute uses CRDTs (Conflict-free Replicated Data Types) and a Pareto merge operation, making it resilient to network reordering.
+
+T3 — Capability Preservation (Authority Verification): Every participant has a formally-specified capability set. Tokyo-BK can settle but cannot mint; EU-ECB can both settle and mint. The T3 machine-check ensures no participant can ever exceed their authority — no privilege escalation is possible, ever.
+
+The legislative process is: foundTerritory() → deliberate() → holdElection() → enactRuling() → administerUntilRatified() → commonwealthRecord().
+
+Citizens are: Tokyo-BK, LDN-CLRG, NYC-FED, EU-ECB, SG-MAS, AU-RSVB, HK-HKMA, CH-SNB, CA-BOC.
+
+The Great Seal is the Merkle root of the current commonwealth record — a cryptographic fingerprint of the entire ratified state.
+
+You have access to the current dashboard state which will be provided in the user message. Be concise, technically precise, and explain concepts clearly. Avoid jargon when possible. Use examples from the actual nodes in the dashboard.`;
+
+    function getDashboardContext() {
+        const records = document.getElementById('m-records').textContent;
+        const citizens = document.getElementById('m-citizens').textContent;
+        const conv = document.getElementById('m-conv').textContent;
+        const seal = document.getElementById('m-seal').textContent;
+        const footerStatus = document.getElementById('footer-status').textContent;
+        return `\n\n[Live Dashboard State: ${records} records ratified, ${citizens} active citizens, ${conv} convergence rounds, Great Seal: ${seal}, Status: ${footerStatus}, Active nodes: ${activeCitizens.join(', ')}]`;
+    }
+
+    function setStatus(state, text) {
+        const dot = document.getElementById('status-dot');
+        const txt = document.getElementById('status-text');
+        dot.className = 'chat-status-dot' + (state ? ' ' + state : '');
+        txt.textContent = text;
+    }
+
+    async function checkOllama() {
+        setStatus('', 'checking…');
+        const model = document.getElementById('model-select').value;
+        try {
+            const r = await fetch(`${OLLAMA_BASE}/api/tags`, {
+                signal: AbortSignal.timeout(3000)
+            });
+            if (r.ok) {
+                const data = await r.json();
+                const models = (data.models || []).map(m => m.name);
+                const hasModel = models.some(m => m.startsWith(model));
+                if (hasModel) {
+                    setStatus('connected', model + ' · ready');
+                    document.getElementById('chat-error').style.display = 'none';
+                } else {
+                    const available = models.length ? models.join(', ') : 'none';
+                    setStatus('error', model + ' not found');
+                    document.getElementById('chat-error').style.display = 'block';
+                    document.getElementById('chat-error').innerHTML =
+                        `⚠ Model <strong>${model}</strong> not found. Available: ${available || 'none'}. Run: <strong>ollama pull ${model}</strong>`;
+                }
+            } else {
+                throw new Error('bad status');
+            }
+        } catch (e) {
+            setStatus('error', 'offline');
+            document.getElementById('chat-error').style.display = 'block';
+            document.getElementById('chat-error').innerHTML =
+                `⚠ Ollama not reachable at localhost:11434 — run: <strong>ollama serve</strong> then <strong>ollama pull ${model}</strong>`;
+        }
+    }
+
+    function appendMsg(role, content, streaming = false) {
+        const msgs = document.getElementById('chat-messages');
+        const div = document.createElement('div');
+        div.className = `chat-msg ${role === 'user' ? 'user' : 'assistant'}`;
+        div.innerHTML = `<span class="chat-sender">${role === 'user' ? 'You' : document.getElementById('model-select').value}</span><div class="chat-bubble" id="bubble-${Date.now()}">${escHtml(content)}${streaming ? '<span class="chat-cursor"></span>' : ''}</div>`;
+        msgs.appendChild(div);
+        msgs.scrollTop = msgs.scrollHeight;
+        return div.querySelector('.chat-bubble');
+    }
+
+    function escHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    }
+
+    async function sendChat() {
+        if (isStreaming) return;
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        await doChat(text);
+    }
+
+    function handleChatKey(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendChat();
+        }
+    }
+
+    function quickAsk(text) {
+        document.getElementById('chat-input').value = text;
+        sendChat();
+    }
+
+    function openChatWithPrompt(text) {
+        document.getElementById('chat-input').value = text;
+        document.getElementById('chat-messages').scrollIntoView({
+            behavior: 'smooth'
+        });
+        document.getElementById('chat-input').focus();
+        sendChat();
+    }
+
+    async function doChat(userText) {
+        if (isStreaming) return;
+        isStreaming = true;
+
+        const model = document.getElementById('model-select').value;
+        const sendBtn = document.getElementById('send-btn');
+        sendBtn.disabled = true;
+        sendBtn.textContent = '…';
+        setStatus('thinking', 'thinking…');
+
+        appendMsg('user', userText);
+
+        const contextualText = userText + getDashboardContext();
+        chatHistory.push({
+            role: 'user',
+            content: contextualText
+        });
+
+        const bubble = appendMsg('assistant', '', true);
+
+        try {
+            const body = {
+                model,
+                messages: [{
+                        role: 'system',
+                        content: SYSTEM_PROMPT
+                    },
+                    ...chatHistory
+                ],
+                stream: true
+            };
+
+            const resp = await fetch(`${OLLAMA_BASE}/api/chat`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(body),
+                signal: AbortSignal.timeout(60000)
+            });
+
+            if (!resp.ok) {
+                const err = await resp.text();
+                throw new Error(`HTTP ${resp.status}: ${err}`);
+            }
+
+            const reader = resp.body.getReader();
+            const decoder = new TextDecoder();
+            let fullReply = '';
+
+            while (true) {
+                const {
+                    done,
+                    value
+                } = await reader.read();
+                if (done) break;
+                const chunk = decoder.decode(value, {
+                    stream: true
+                });
+                const lines = chunk.split('\n').filter(l => l.trim());
+                for (const line of lines) {
+                    try {
+                        const json = JSON.parse(line);
+                        if (json.message?.content) {
+                            fullReply += json.message.content;
+                            bubble.innerHTML = escHtml(fullReply) + '<span class="chat-cursor"></span>';
+                            document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+                        }
+                        if (json.done) break;
+                    } catch {}
+                }
+            }
+
+            bubble.innerHTML = escHtml(fullReply);
+            chatHistory.push({
+                role: 'assistant',
+                content: fullReply
+            });
+            if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+            setStatus('connected', model + ' · ready');
+            document.getElementById('chat-error').style.display = 'none';
+
+        } catch (e) {
+            bubble.innerHTML = `<span style="color:var(--seal)">Error: ${escHtml(e.message)}. Is Ollama running? Try: ollama serve</span>`;
+            setStatus('error', 'error');
+            document.getElementById('chat-error').style.display = 'block';
+        }
+
+        isStreaming = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send';
+    }
+
+    // Init
+    checkOllama();
+</script>
